@@ -4,141 +4,208 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>{% block title %} {%endblock%}</title>
-    <meta name="description" content="{% block desc %}{%endblock%}" />
+    <meta name="theme-color" content="#141414" />
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="canonical" href="{% block canonical %}https://www.gagandeepsingh.in/{% endblock %}" />
 
-    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
-    <link rel="icon" href="{%static 'assets/jpeg/gagan_professional_picture.png' %}"/>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Variable fonts: one file per family covers every weight in use, and
+         Inter's optical-size axis tunes its letterforms to each text size. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..700&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400..600&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="icon" href="{% static 'assets/jpeg/gagan_professional_picture.png' %}" />
+    <meta name="google-site-verification" content="WcOIiEHMua5lLwE7WO7YSUIkRdTpD70fj1vbLHHmbNI" />
+
+    <!-- Google Tag Manager -->
+    <script nonce="{{ request.csp_nonce }}">(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-MB8BZBDW');</script>
+    <!-- End Google Tag Manager -->
+
+    {% block meta %}
+    <meta name="description" content="Backend-focused software developer with 3+ years of experience building Django applications, REST APIs and database-driven systems in Python, SQL and Next.js." />
+    <meta property="og:title" content="Gagandeep Singh | Software Developer" />
+    <meta property="og:site_name" content="Gagandeep Singh Portfolio" />
+    <meta property="og:url" content="https://www.gagandeepsingh.in/" />
+    <meta property="og:description" content="Backend-focused software developer with 3+ years of experience building Django applications, REST APIs and database-driven systems in Python, SQL and Next.js." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://i.postimg.cc/gkxrBqxk/gagan-professional-picture.png" />
+    {% endblock %}
   </head>
   <body>
-    <header class="header">
-      <div class="header__content">
-        <div class="header__logo-container" >
-          <div class="header__logo-img-cont">
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MB8BZBDW"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <div id="top-sentinel" aria-hidden="true" style="position:absolute;top:0;left:0;width:1px;height:1px;"></div>
+    <div class="progress" aria-hidden="true"></div>
+
+    <header class="nav" id="siteNav">
+      <div class="container">
+        <div class="nav__bar">
+          <a href="/" class="nav__brand" aria-label="Gagandeep Singh, home">
             <img
               src="{% static 'assets/jpeg/gagan_professional_picture.png' %}"
-              alt="Gagandeep Logo Image"
-              class="header__logo-img"
-            
+              alt=""
+              width="36"
+              height="36"
+              class="nav__avatar"
             />
-          </div>
-          <span class="header__logo-sub" >Gagandeep Singh</span>
-        </div>
-        <div class="header__main">
-          <ul class="header__links">
-            <li class="header__link-wrapper">
-              <a href="/" class="header__link"> Home </a>
-            </li>
-            <li class="header__link-wrapper">
-              <a href="/#about" class="header__link">About </a>
-            </li>
-            <li class="header__link-wrapper">
-              <a href="/#projects" class="header__link">
-                Projects
-              </a>
-            </li>
-            {% comment %} <li class="header__link-wrapper">
-              <a href="#contact" class="header__link"> Contact </a>
-            </li> {% endcomment %}
-          </ul>
-          <div class="header__main-ham-menu-cont">
-            <img
-              src="{% static 'assets/svg/ham-menu.svg' %}"
-              alt="hamburger menu"
-              class="header__main-ham-menu"
-            />
-            <img
-              src="{% static 'assets/svg/ham-menu-close.svg' %}"
-              alt="hamburger menu close"
-              class="header__main-ham-menu-close d-none"
-            />
-          </div>
-        </div>
-      </div>
-      <div class="header__sm-menu">
-        <div class="header__sm-menu-content">
-          <ul class="header__sm-menu-links">
-            <li class="header__sm-menu-link">
-              <a href="/"> Home </a>
-            </li>
+            <span>Gagandeep Singh</span>
+          </a>
 
-            <li class="header__sm-menu-link">
-              <a href="/#about"> About </a>
-            </li>
+          <nav class="nav__links" aria-label="Primary">
+            <span class="nav__indicator" aria-hidden="true"></span>
+            <a href="/" class="nav__link">Home</a>
+            <a href="/#about" class="nav__link">About</a>
+            <a href="/#projects" class="nav__link">Projects</a>
+            <a href="/#experience" class="nav__link">Experience</a>
+            <a href="{% url 'client-testimonials' %}" class="nav__link{% if request.resolver_match.url_name == 'client-testimonials' %} is-active{% endif %}">Client testimonials</a>
+            <a href="/#contact" class="nav__link">Contact</a>
+          </nav>
 
-            <li class="header__sm-menu-link">
-              <a href="/#projects"> Projects </a>
-            </li>
+          <a
+            class="btn nav__cta"
+            href="https://drive.google.com/file/d/1nm7SnA5R2K-kdgiuko9E7gf883ZtYyyW/view?usp=sharing"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span class="btn__ico"><i class="fa-solid fa-arrow-right fa-ne"></i><i class="fa-solid fa-arrow-right fa-ne"></i></span>
+            Download CV
+          </a>
 
-            {% comment %} <li class="header__sm-menu-link">
-              <a href="#contact"> Contact </a>
-            </li> {% endcomment %}
-          </ul>
+          <button
+            type="button"
+            class="icon-btn nav__toggle"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="menu"
+          >
+            <i class="fa-solid fa-bars"></i>
+          </button>
         </div>
       </div>
     </header>
-    {%block content%}{%endblock%}
-       <footer class="main-footer">
-      <div class="main-container">
-        <div class="main-footer__upper">
-          <div class="main-footer__row main-footer__row-1">
-            <h2 class="heading heading-sm main-footer__heading-sm">
-              <span>Social</span>
-            </h2>
-            <div class="main-footer__social-cont">
-              <a target="_blank" rel="noreferrer" href="https://www.linkedin.com/in/gagandeep-singh-54a988291/">
-                <img
-                  class="main-footer__icon"
-                  src="{% static 'assets/png/linkedin-ico.png' %}"
-                  alt="icon"
-                />
-              </a>
-              <a target="_blank" rel="noreferrer" href="https://github.com/rajputgagandeep557-cyber">
-                <img
-                  class="main-footer__icon"
-                  src="{% static 'assets/png/github-ico.png' %}"
-                  alt="icon"
-                />
-              </a>
-           
-           
-              <a target="_blank" rel="noreferrer" href="{% static 'assets/pdf/Gagandeep_Singh.pdf' %}">
-                <img
-                  class="main-footer__icon main-footer__icon--mr-none"
-                  src="{% static 'assets/svg/book-light.svg' %}"
-                  alt="icon"
-                />
-              </a>
-            </div>
+
+    <div class="menu" id="menu" aria-hidden="true">
+      <button type="button" class="icon-btn menu__close" data-menu-close aria-label="Close menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <nav class="menu__links" aria-label="Mobile">
+        <a href="/">Home <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="/#about">About <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="/#projects">Projects <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="/#experience">Experience <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="{% url 'client-testimonials' %}">Client testimonials <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="/#contact">Contact <i class="fa-solid fa-arrow-right"></i></a>
+      </nav>
+
+      <div class="menu__foot">
+        <a
+          class="btn"
+          href="https://drive.google.com/file/d/1nm7SnA5R2K-kdgiuko9E7gf883ZtYyyW/view?usp=sharing"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span class="btn__ico"><i class="fa-solid fa-arrow-right fa-ne"></i><i class="fa-solid fa-arrow-right fa-ne"></i></span>
+          Download CV
+        </a>
+        <div class="menu__socials">
+          <a class="icon-btn" target="_blank" rel="noreferrer" aria-label="LinkedIn" href="https://www.linkedin.com/in/gagandeep-singh-54a988291/"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a class="icon-btn" target="_blank" rel="noreferrer" aria-label="GitHub" href="https://github.com/Apex-Gagan"><i class="fa-brands fa-github"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <main id="main">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Quick contact: WhatsApp and the form. Hidden by index.js while the
+         contact section or footer is on screen. -->
+    <div class="quick" data-quick>
+      <a
+        class="quick__btn quick__btn--wa"
+        href="https://wa.me/916284197635?text=Hi%20Gagandeep%2C%20I%20found%20your%20portfolio%20and%20would%20like%20to%20talk."
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Chat on WhatsApp"
+      >
+        <span class="quick__ico"><i class="fa-brands fa-whatsapp"></i></span>
+        <span class="quick__label">WhatsApp</span>
+      </a>
+      <a class="quick__btn quick__btn--contact" href="/#contact" data-quick-contact aria-label="Go to the contact form">
+        <span class="quick__ico"><i class="fa-solid fa-envelope"></i></span>
+        <span class="quick__label">Contact</span>
+      </a>
+    </div>
+
+    <footer class="footer" data-theme="dark">
+      <div class="container">
+        <div class="footer__cols">
+          <div class="footer__col">
+            <span class="paren">Pages</span>
+            <ul>
+              <li><a href="/">Home</a></li>
+              <li><a href="/#about">About</a></li>
+              <li><a href="/#projects">Projects</a></li>
+              <li><a href="/#experience">Experience</a></li>
+              <li><a href="{% url 'client-testimonials' %}">Client testimonials</a></li>
+              <li><a href="/#contact">Contact</a></li>
+            </ul>
           </div>
-          <div class="main-footer__row main-footer__row-2">
-            <h4 class="heading heading-sm text-lt">Gagandeep Singh</h4>
-            <p class="main-footer__short-desc">
-              Results driven software developer with 2+ years of experience
-specializing in full-stack development using Python,Next.js, and SQL. Proven ability to build scalable web applications and deliver
-efficient, clean code.
-            </p>
+          <div class="footer__col">
+            <span class="paren">Social</span>
+            <ul>
+              <li><a target="_blank" rel="noreferrer" href="https://www.linkedin.com/in/gagandeep-singh-54a988291/">LinkedIn</a></li>
+              <li><a target="_blank" rel="noreferrer" href="https://github.com/Apex-Gagan">GitHub</a></li>
+            </ul>
+          </div>
+          <div class="footer__col">
+            <span class="paren">Contact</span>
+            <ul>
+              <li><a href="mailto:softwaredeveloper@gagandeepsingh.in">softwaredeveloper@gagandeepsingh.in</a></li>
+              <li><a target="_blank" rel="noreferrer" href="https://drive.google.com/file/d/1nm7SnA5R2K-kdgiuko9E7gf883ZtYyyW/view?usp=sharing">Download CV</a></li>
+            </ul>
           </div>
         </div>
-<div class="main-footer__lower">
-          © Copyright
-          <script>
-            document.write(new Date().getFullYear());
-          </script>
-          . Made by
-          <a rel="noreferrer" target="_blank" href="/">Gagandeep Singh</a>
+
+        <div class="footer__bar">
+          <a href="/" class="nav__brand">
+            <img src="{% static 'assets/jpeg/gagan_professional_picture.png' %}" alt="" width="36" height="36" class="nav__avatar" />
+            <span>Gagandeep Singh</span>
+          </a>
+          <p class="footer__copy">&copy; <span id="year">{{ year }}</span> <a href="/">Gagandeep Singh</a></p>
+          <button type="button" class="icon-btn" data-to-top aria-label="Back to top">
+            <i class="fa-solid fa-arrow-up"></i>
+          </button>
         </div>
-        
       </div>
     </footer>
 
-    <script src="{% static 'js/index.js' %}"></script>
+    <script src="{% static 'js/index.js' %}" defer nonce="{{ request.csp_nonce }}"></script>
+    <script src="{% static 'js/bits.js' %}" defer nonce="{{ request.csp_nonce }}"></script>
+    {% block script %}{% endblock %}
+
+    <!-- Vercel Speed Insights -->
+    <script type="module" nonce="{{ request.csp_nonce }}">
+      import { injectSpeedInsights } from 'https://cdn.jsdelivr.net/npm/@vercel/speed-insights@latest/dist/index.mjs';
+      injectSpeedInsights();
+    </script>
+
+    <!-- Vercel Web Analytics -->
+    <script type="module" nonce="{{ request.csp_nonce }}">
+      import { inject } from 'https://cdn.jsdelivr.net/npm/@vercel/analytics@latest/dist/index.mjs';
+      inject();
+    </script>
   </body>
 </html>

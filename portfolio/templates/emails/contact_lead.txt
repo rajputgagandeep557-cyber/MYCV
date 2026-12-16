@@ -1,0 +1,20 @@
+{% autoescape off %}New project enquiry from your portfolio
+=======================================
+
+{{ summary }}
+
+What they need:  {{ service_label }}
+Project size:    {{ size_label }} ({{ size_hint }})
+
+Name:            {{ name }}
+WhatsApp:        {{ phone_display }}{% if phone_country %} ({{ phone_country }}){% endif %}
+Received:        {{ received_at }}
+
+Message {{ first_name }} on WhatsApp:
+{{ whatsapp_url }}
+
+Or call: {{ phone_e164 }}
+
+--
+Sent automatically by the contact form on https://www.gagandeepsingh.in/
+{% endautoescape %}

@@ -10,24 +10,45 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
-from pathlib import Path
 import os
+from pathlib import Path
 
+
+import dj_database_url
+from dotenv import load_dotenv
+
+
+from dotenv import load_dotenv
+import dj_database_url
 
 # # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
+load_dotenv(BASE_DIR / ".env")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-hyrvy8k!td4#jdig9fsnqlk(+80!-%clo*!8=e!i$mlzhb(-2q"
+# Read from the environment in production; the insecure literal is only a
+# local-dev fallback. Set a strong SECRET_KEY env var on the host (see README).
+SECRET_KEY = os.getenv(
+    "SECRET_KEY",
+    "django-insecure-hyrvy8k!td4#jdig9fsnqlk(+80!-%clo*!8=e!i$mlzhb(-2q",
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DJANGO_DEBUG", "0") == "1"
 
-ALLOWED_HOSTS = []
+# Host-header allow-list. Override with a comma-separated ALLOWED_HOSTS env var
+# if the site is ever served from another domain.
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.getenv(
+        "ALLOWED_HOSTS",
+        "gagandeepsingh.in,www.gagandeepsingh.in,.vercel.app,127.0.0.1,localhost",
+    ).split(",")
+    if h.strip()
+]
 
 
 # Application definition
@@ -39,11 +60,19 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sites",
+    "django.contrib.sitemaps",
     "portfolio",
 ]
-
+SITE_ID = 1
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Must sit directly below SecurityMiddleware so static files are served
+    # (and cached) without running the rest of the stack.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    # Adds the CSP (nonce) + the extra hardening headers Django has no setting
+    # for. Below WhiteNoise so static assets are served without the overhead.
+    "portfolio.security.SecurityHeadersMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -57,13 +86,14 @@ ROOT_URLCONF = "gagan_Cv.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "portfolio.context_processors.get_year"
             ],
         },
     },
@@ -72,15 +102,50 @@ TEMPLATES = [
 WSGI_APPLICATION = "gagan_Cv.wsgi.application"
 
 
+
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+if os.getenv("DATABASE_URL"):
+    # Production: hosted PostgreSQL database on Vercel
+    DATABASES = {
+        "default": dj_database_url.config(
+            conn_max_age=600,
+
+            conn_health_checks=True,
+        )
     }
-}
+
+
+
+
+DATABASE_URL = (
+    os.getenv("NEON_DB_DATABASE_URL")
+    or os.getenv("DATABASE_URL")
+)
+
+if DATABASE_URL:
+    # Production: Neon PostgreSQL database
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=0,
+
+            conn_health_checks=True,
+        )
+    }
+else:
+
+
+
+    # Local development: SQLite
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
@@ -117,10 +182,115 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+
+# `collectstatic` target. WhiteNoise serves everything from here in production.
 STATIC_ROOT = BASE_DIR / "static"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        # Content-hashes every file (style.a1b2c3d4.css) and writes .gz/.br
+        # siblings. The hash is what makes long-lived caching safe: a changed
+        # file gets a new URL, so browsers can never serve a stale asset.
+        # Falls back to plain storage in DEBUG, where no manifest exists.
+        "BACKEND": (
+            "portfolio.storage.ResilientStaticFilesStorage"
+            if not DEBUG
+            else "django.contrib.staticfiles.storage.StaticFilesStorage"
+        ),
+    },
+}
+
+# Deliberately NOT raising WHITENOISE_MAX_AGE: this value applies to *un-hashed*
+# files, which can change under a fixed URL. WhiteNoise already serves hashed
+# files with `max-age=315360000, immutable` on its own, so the default 60s here
+# only covers the files that genuinely need to stay refreshable.
+
+# Serve the source tree directly in DEBUG so edits appear without collectstatic.
+WHITENOISE_USE_FINDERS = DEBUG
+WHITENOISE_AUTOREFRESH = DEBUG
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Overridable so a local server can print mail to its console instead of
+# sending it (EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend).
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
+EMAIL_USE_TLS = True
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+
+
+# Every contact-form submission is emailed here (nothing is stored in the DB).
+CONTACT_RECEIVER_EMAIL = os.getenv(
+    "CONTACT_RECEIVER_EMAIL", "softwaredeveloper@gagandeepsingh.in"
+)
+
+
+# ---------------------------------------------------------------------------
+# Security
+# ---------------------------------------------------------------------------
+# "Are we on the deployed, HTTPS-fronted environment?" This gates everything
+# that only makes sense over HTTPS, so the plain-HTTP dev server never redirects
+# to https or drops Secure-only cookies. Note: DATABASE_URL is NOT a usable
+# signal here — local dev also runs against the hosted Neon database. Vercel
+# sets VERCEL=1 automatically on every deploy; set DJANGO_ENV=production on any
+# other host (and DJANGO_ENV=local to force dev behaviour anywhere).
+_DJANGO_ENV = os.getenv("DJANGO_ENV", "").strip().lower()
+if _DJANGO_ENV == "production":
+    IS_PRODUCTION = True
+elif _DJANGO_ENV in {"local", "dev", "development"}:
+    IS_PRODUCTION = False
+else:
+    IS_PRODUCTION = bool(os.getenv("VERCEL"))
+
+# Vercel/most PaaS terminate TLS at the edge and forward over HTTP with this
+# header. Without it Django thinks every request is insecure and never sends
+# HSTS or honours Secure cookies. Safe locally: the dev server never sets it.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Headers handled natively by django.middleware.security.SecurityMiddleware.
+# These are harmless on HTTP, so they can be unconditional.
+SECURE_CONTENT_TYPE_NOSNIFF = True  # X-Content-Type-Options: nosniff
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+
+# HSTS is only ever emitted on secure responses, so enabling it unconditionally
+# is safe — the dev server (HTTP) simply never sends it. 1 year + preload.
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+
+# These WOULD break local HTTP (redirect loops / cookies that never set), so
+# they only switch on in the deployed environment.
+SECURE_SSL_REDIRECT = IS_PRODUCTION
+SESSION_COOKIE_SECURE = IS_PRODUCTION
+CSRF_COOKIE_SECURE = IS_PRODUCTION
+
+# Cookie hardening that is safe everywhere. The contact form sends the CSRF
+# token via the hidden form field, not by reading the cookie in JS, so the
+# CSRF cookie can be HttpOnly too.
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+
+# The real origin the deployed site is reached through — needed for CSRF on
+# POSTs once SECURE_SSL_REDIRECT/secure cookies are in play.
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.getenv(
+        "CSRF_TRUSTED_ORIGINS",
+        "https://gagandeepsingh.in,https://www.gagandeepsingh.in,https://*.vercel.app",
+    ).split(",")
+    if o.strip()
+]
+
